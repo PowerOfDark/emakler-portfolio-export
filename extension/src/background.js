@@ -1,5 +1,3 @@
-'use strict';
-
 const KEY = 'emaklerExport:state:v1';
 
 async function updateBadge(state) {

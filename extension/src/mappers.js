@@ -1,4 +1,4 @@
-(function (root, factory) {
+((root, factory) => {
   const api = factory();
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
@@ -6,9 +6,7 @@
   if (root) {
     root.EMAKLER_MAP = api;
   }
-})(typeof window !== 'undefined' ? window : null, function () {
-  'use strict';
-
+})(typeof window !== 'undefined' ? window : null, () => {
   const ACCOUNT_TYPES = ['EMA', 'IKE', 'IKZE'];
 
   function stripXssi(text) {
@@ -26,9 +24,7 @@
   }
 
   function str(value) {
-    return typeof value === 'string' || typeof value === 'number'
-      ? String(value)
-      : null;
+    return typeof value === 'string' || typeof value === 'number' ? String(value) : null;
   }
 
   function mapAccountMeta(raw = {}) {
@@ -69,7 +65,7 @@
     };
   }
 
-  function mapPosition(raw = {}, accountType) {
+  function mapPosition(raw, accountType) {
     return {
       accountType,
       symbol: str(raw.walor),
@@ -93,7 +89,7 @@
     };
   }
 
-  function mapTransaction(raw = {}, accountType) {
+  function mapTransaction(raw, accountType) {
     const kind = str(raw.cKind);
     return {
       accountType,
@@ -116,7 +112,7 @@
     };
   }
 
-  function mapFinancialOp(raw = {}, accountType) {
+  function mapFinancialOp(raw, accountType) {
     let amount = num(raw.mAmount);
     const character = str(raw.cSettlementCharacter);
     if (amount !== null && character === 'OBCIAZENIE') {
@@ -139,7 +135,7 @@
     };
   }
 
-  function mapOrder(raw = {}, accountType) {
+  function mapOrder(raw, accountType) {
     return {
       accountType,
       orderId: str(raw.cOrderID),
@@ -198,7 +194,7 @@
     };
 
     for (const type of ACCOUNT_TYPES) {
-      const source = (state.accounts || {})[type];
+      const source = state.accounts?.[type];
       if (!source) continue;
 
       const account = {
@@ -219,9 +215,7 @@
       }
 
       const cashPln =
-        account.financialState?.totalCash ??
-        account.financialState?.availableCash ??
-        0;
+        account.financialState?.totalCash ?? account.financialState?.availableCash ?? 0;
       const brokerageBalancePln = account.financialState?.balance ?? 0;
       const positionsPln = account.positions.reduce(
         (sum, pos) => sum + (pos.marketValuePln || 0),

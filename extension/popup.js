@@ -1,5 +1,3 @@
-'use strict';
-
 const KEY = 'emaklerExport:state:v1';
 const M = window.EMAKLER_MAP;
 const E = window.EMAKLER_EXPORT;
@@ -16,9 +14,7 @@ function stamp() {
 function download(kind) {
   const bundle = M.buildExportBundle(state);
   const isJson = kind === 'json';
-  const content = isJson
-    ? JSON.stringify(bundle, null, 2)
-    : E[kind + 'ToCsv'](bundle);
+  const content = isJson ? JSON.stringify(bundle, null, 2) : E[`${kind}ToCsv`](bundle);
   const name = `emakler-${isJson ? 'portfolio' : kind}-${stamp()}.${isJson ? 'json' : 'csv'}`;
   const mime = isJson ? 'application/json' : 'text/csv;charset=utf-8';
   E.triggerDownload(content, name, mime);
@@ -65,9 +61,7 @@ function render() {
   if (state.status === 'sweeping') {
     const stage = state.progress?.stage || 'Capturing';
     const acct = state.progress?.accountType ? `: ${state.progress.accountType}` : '';
-    const idx = state.progress?.index
-      ? ` (${state.progress.index}/${state.progress.total})`
-      : '';
+    const idx = state.progress?.index ? ` (${state.progress.index}/${state.progress.total})` : '';
     status.textContent = `${stage}${acct}${idx}…`;
   } else if (state.status === 'error') {
     status.textContent = state.error || 'Capture failed.';
@@ -102,7 +96,7 @@ $('capture').addEventListener('click', async () => {
   } catch (err) {
     awaiting = false;
     $('status').textContent =
-      'Open and refresh an eMakler tab, then try again. ' + (err.message || '');
+      `Open and refresh an eMakler tab, then try again. ${err.message || ''}`;
     $('status').className = 'status error';
   }
 });

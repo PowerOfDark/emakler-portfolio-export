@@ -1,6 +1,4 @@
 (() => {
-  'use strict';
-
   const KEY = 'emaklerExport:state:v1';
   const M = window.EMAKLER_MAP;
   const ACCOUNT_TYPES = ['EMA', 'IKE', 'IKZE'];
@@ -45,19 +43,13 @@
   function applyAccountData(account, raw, type) {
     account.financialState = raw.financial ? M.mapFinancialState(raw.financial) : null;
     account.positions = (raw.positions || []).map((x) => M.mapPosition(x, type));
-    account.transactions = (raw.transactions || []).map((x) =>
-      M.mapTransaction(x, type)
-    );
-    account.financialHistory = (raw.financialHistory || []).map((x) =>
-      M.mapFinancialOp(x, type)
-    );
+    account.transactions = (raw.transactions || []).map((x) => M.mapTransaction(x, type));
+    account.financialHistory = (raw.financialHistory || []).map((x) => M.mapFinancialOp(x, type));
     account.orders = (raw.orders || []).map((x) => M.mapOrder(x, type));
     account.currentTransactions = (raw.currentTransactions || []).map((x) =>
       M.mapTransaction(x, type)
     );
-    account.currentOrders = (raw.currentOrders || []).map((x) =>
-      M.mapOrder(x, type)
-    );
+    account.currentOrders = (raw.currentOrders || []).map((x) => M.mapOrder(x, type));
     account.captured = {
       pos: true,
       bal: Boolean(raw.financial),
@@ -99,8 +91,7 @@
         }
 
         const type =
-          msg.kind === 'financial' &&
-          ACCOUNT_TYPES.includes(msg.payload?.accountType)
+          msg.kind === 'financial' && ACCOUNT_TYPES.includes(msg.payload?.accountType)
             ? msg.payload.accountType
             : activeAccount;
         const acct = ensureAccount(state, type);
@@ -123,15 +114,10 @@
       update((state) => {
         state.status = 'sweeping';
         state.progress = {
-          accountType: ACCOUNT_TYPES.includes(msg.accountType)
-            ? msg.accountType
-            : null,
+          accountType: ACCOUNT_TYPES.includes(msg.accountType) ? msg.accountType : null,
           index: Number(msg.index) || null,
           total: Number(msg.total) || null,
-          stage:
-            msg.stage === 'Restoring original account'
-              ? msg.stage
-              : 'Capturing',
+          stage: msg.stage === 'Restoring original account' ? msg.stage : 'Capturing',
         };
       });
       return;
@@ -142,9 +128,7 @@
       update((state) => {
         const payload = msg.payload || {};
         state.accounts = {};
-        const accountsList = Array.isArray(payload.accounts)
-          ? payload.accounts
-          : [];
+        const accountsList = Array.isArray(payload.accounts) ? payload.accounts : [];
         for (const raw of accountsList) {
           const acct = ensureAccount(state, raw.accountType);
           if (!acct) continue;
@@ -159,7 +143,7 @@
         state.status = 'ready';
         state.progress = null;
         state.completedAt = Date.now();
-        delete state.error;
+        state.error = undefined;
       });
       return;
     }
@@ -188,7 +172,7 @@
       update((state) => {
         state.status = 'sweeping';
         state.progress = { stage: 'Starting' };
-        delete state.error;
+        state.error = undefined;
       })
         .then(() => {
           window.postMessage(

@@ -1,6 +1,4 @@
 (() => {
-  'use strict';
-
   let xsrf = '';
   let build = '';
   let sweeping = false;
@@ -10,12 +8,7 @@
   const XSSI_RE = /^\)\]\}',?\s*/;
 
   const ALLOWED_FIELDS = {
-    accounts: [
-      'accountType',
-      'isActive',
-      'promakStatus',
-      'isIkeIkzeTransferCompleted',
-    ],
+    accounts: ['accountType', 'isActive', 'promakStatus', 'isIkeIkzeTransferCompleted'],
     financial: [
       'srodkiDostepne',
       'finanseRazem',
@@ -205,15 +198,15 @@
 
   // Passively observe XHR headers & responses
   const origSetHeader = XMLHttpRequest.prototype.setRequestHeader;
-  XMLHttpRequest.prototype.setRequestHeader = function (name, value) {
+  XMLHttpRequest.prototype.setRequestHeader = function (name, value, ...rest) {
     const lower = String(name).toLowerCase();
     if (lower === 'x-xsrf-token') xsrf = String(value);
     if (lower === 'x-build-number') build = String(value);
-    return origSetHeader.apply(this, arguments);
+    return origSetHeader.call(this, name, value, ...rest);
   };
 
   const origOpen = XMLHttpRequest.prototype.open;
-  XMLHttpRequest.prototype.open = function (method, url) {
+  XMLHttpRequest.prototype.open = function (method, url, ...rest) {
     this.addEventListener('load', () => {
       if (sweeping) return;
       try {
@@ -222,20 +215,17 @@
           parsedUrl.origin === location.origin &&
           (this.responseType === '' || this.responseType === 'text')
         ) {
-          emitPassive(
-            parsedUrl.pathname,
-            JSON.parse(this.responseText.replace(XSSI_RE, ''))
-          );
+          emitPassive(parsedUrl.pathname, JSON.parse(this.responseText.replace(XSSI_RE, '')));
         }
       } catch (_) {
         // ignore non-JSON responses
       }
     });
-    return origOpen.apply(this, arguments);
+    return origOpen.call(this, method, url, ...rest);
   };
 
   // Passively observe fetch headers & responses
-  window.fetch = function (input, init) {
+  window.fetch = function (input, init, ...rest) {
     try {
       if (input instanceof Request) observeHeaders(input.headers);
       if (init?.headers) observeHeaders(init.headers);
@@ -243,7 +233,7 @@
       // ignore header inspection errors
     }
 
-    const promise = nativeFetch.apply(this, arguments);
+    const promise = nativeFetch.call(this, input, init, ...rest);
     promise
       .then((response) => {
         try {
@@ -259,10 +249,7 @@
               .text()
               .then((text) => {
                 try {
-                  emitPassive(
-                    parsedUrl.pathname,
-                    JSON.parse(text.replace(XSSI_RE, ''))
-                  );
+                  emitPassive(parsedUrl.pathname, JSON.parse(text.replace(XSSI_RE, '')));
                 } catch (_) {
                   // ignore non-JSON responses
                 }
@@ -382,10 +369,7 @@
         );
       }
 
-      const rates = clean(
-        'rates',
-        await apiRequest('/api/Wallet/GetCurrencyRates')
-      );
+      const rates = clean('rates', await apiRequest('/api/Wallet/GetCurrencyRates'));
       result = { accounts, rates, lookbackDays: days, data: {} };
 
       const period = buildPeriod(days);
@@ -408,21 +392,9 @@
           apiRequest('/api/Wallet/GetInstruments', {}),
           apiRequest('/api/CurrentOperations/GetCurrentTransactions', txFilter),
           apiRequest('/api/CurrentOperations/GetCurrentOrders', txFilter),
-          fetchAllPages(
-            '/api/CurrentOperations/GetHistoryTransactions',
-            txFilter,
-            'transaction'
-          ),
-          fetchAllPages(
-            '/api/CurrentOperations/GetFinancialHistory',
-            cashFilter,
-            'financialOp'
-          ),
-          fetchAllPages(
-            '/api/CurrentOperations/GetHistoryOrders',
-            txFilter,
-            'order'
-          ),
+          fetchAllPages('/api/CurrentOperations/GetHistoryTransactions', txFilter, 'transaction'),
+          fetchAllPages('/api/CurrentOperations/GetFinancialHistory', cashFilter, 'financialOp'),
+          fetchAllPages('/api/CurrentOperations/GetHistoryOrders', txFilter, 'order'),
         ]);
 
         const val = (idx, fallback) =>
@@ -466,8 +438,7 @@
           await switchAccount(originalAccount);
         } catch (_) {
           failure = new Error(
-            (failure ? 'Capture failed; additionally, ' : '') +
-              'failed to restore the original account. Please select it manually in eMakler.'
+            `${failure ? 'Capture failed; additionally, ' : ''}failed to restore the original account. Please select it manually in eMakler.`
           );
         }
       }

@@ -1,8 +1,6 @@
-'use strict';
-
-const assert = require('assert');
-const fs = require('fs');
-const vm = require('vm');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const vm = require('node:vm');
 
 async function runScenario(mode) {
   const listeners = {};
@@ -70,7 +68,7 @@ async function runScenario(mode) {
       ok: true,
       status: 200,
       headers: new Headers(),
-      text: async () => ")]}',\n" + JSON.stringify(payload),
+      text: async () => `)]}',\n${JSON.stringify(payload)}`,
     };
   };
 
@@ -90,10 +88,7 @@ async function runScenario(mode) {
     setTimeout,
   };
 
-  const injectSource = fs.readFileSync(
-    require.resolve('../extension/src/inject.js'),
-    'utf8'
-  );
+  const injectSource = fs.readFileSync(require.resolve('../extension/src/inject.js'), 'utf8');
   vm.runInNewContext(injectSource, context);
 
   await listeners.message({
@@ -103,9 +98,7 @@ async function runScenario(mode) {
   });
 
   assert.deepStrictEqual(
-    calls
-      .filter((c) => c.url.endsWith('ChangeActiveAccount'))
-      .map((c) => c.body.type),
+    calls.filter((c) => c.url.endsWith('ChangeActiveAccount')).map((c) => c.body.type),
     ['EMA', 'IKE', 'EMA']
   );
   assert.equal(currentAccount, 'EMA');
@@ -116,8 +109,7 @@ async function runScenario(mode) {
   if (mode === 'partial') {
     const res = messages.find((m) => m.type === 'SWEEP_RESULT');
     assert(
-      Array.isArray(res.payload.data.IKE.warnings) &&
-        res.payload.data.IKE.warnings.length === 1
+      Array.isArray(res.payload.data.IKE.warnings) && res.payload.data.IKE.warnings.length === 1
     );
   }
 

@@ -1,8 +1,6 @@
-'use strict';
-
-const fs = require('fs');
-const path = require('path');
-const zlib = require('zlib');
+const fs = require('node:fs');
+const path = require('node:path');
+const zlib = require('node:zlib');
 
 function crc32(buffer) {
   let crc = 0xffffffff;
@@ -43,11 +41,7 @@ function renderIcon(size) {
         (u > 0.43 && u < 0.57 && v > 0.41 && v < 0.76) ||
         (u > 0.63 && u < 0.77 && v > 0.24 && v < 0.76);
 
-      const rgba = !inBadge
-        ? [0, 0, 0, 0]
-        : inBar
-          ? [239, 250, 255, 255]
-          : [19, 119, 178, 255];
+      const rgba = !inBadge ? [0, 0, 0, 0] : inBar ? [239, 250, 255, 255] : [19, 119, 178, 255];
 
       for (let c = 0; c < 4; c++) {
         raw[idx + c] = rgba[c];

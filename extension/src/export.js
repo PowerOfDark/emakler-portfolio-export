@@ -1,4 +1,4 @@
-(function (root, factory) {
+((root, factory) => {
   const api = factory();
   if (typeof module === 'object' && module.exports) {
     module.exports = api;
@@ -6,9 +6,7 @@
   if (root) {
     root.EMAKLER_EXPORT = api;
   }
-})(typeof window !== 'undefined' ? window : null, function () {
-  'use strict';
-
+})(typeof window !== 'undefined' ? window : null, () => {
   const COLUMNS = {
     positions: [
       'accountType',
@@ -91,17 +89,15 @@
   function escapeCsvCell(value) {
     const text = value == null ? '' : String(value);
     if (/[",\r\n]/.test(text)) {
-      return '"' + text.replace(/"/g, '""') + '"';
+      return `"${text.replace(/"/g, '""')}"`;
     }
     return text;
   }
 
   function toCsv(rows, columns) {
     const header = columns.map(escapeCsvCell).join(',');
-    const lines = rows.map((row) =>
-      columns.map((col) => escapeCsvCell(row[col])).join(',')
-    );
-    return [header, ...lines].join('\r\n') + '\r\n';
+    const lines = rows.map((row) => columns.map((col) => escapeCsvCell(row[col])).join(','));
+    return `${[header, ...lines].join('\r\n')}\r\n`;
   }
 
   function triggerDownload(content, filename, mimeType) {
@@ -117,8 +113,7 @@
     toCsv,
     positionsToCsv: (bundle) => toCsv(bundle.positions, COLUMNS.positions),
     transactionsToCsv: (bundle) => toCsv(bundle.transactions, COLUMNS.transactions),
-    financialHistoryToCsv: (bundle) =>
-      toCsv(bundle.financialHistory, COLUMNS.financialHistory),
+    financialHistoryToCsv: (bundle) => toCsv(bundle.financialHistory, COLUMNS.financialHistory),
     ordersToCsv: (bundle) => toCsv(bundle.orders, COLUMNS.orders),
     triggerDownload,
   };

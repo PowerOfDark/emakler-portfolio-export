@@ -1,9 +1,7 @@
-'use strict';
-
-const assert = require('assert');
-const { execFileSync } = require('child_process');
-const fs = require('fs');
-const path = require('path');
+const assert = require('node:assert');
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const M = require('../extension/src/mappers');
 const E = require('../extension/src/export');
@@ -23,8 +21,8 @@ function test(name, fn) {
 }
 
 test('XSSI variants and parse', () => {
-  assert.equal(M.stripXssi(")]}'\n{\"a\":1}"), '{"a":1}');
-  assert.deepEqual(M.parseJsonXssi(")]}',\n{\"a\":1}"), { a: 1 });
+  assert.equal(M.stripXssi(')]}\'\n{"a":1}'), '{"a":1}');
+  assert.deepEqual(M.parseJsonXssi(')]}\',\n{"a":1}'), { a: 1 });
   assert.deepEqual(M.parseJsonXssi('{"x":2}'), { x: 2 });
 });
 
@@ -77,28 +75,21 @@ test('transactions sides and fields', () => {
 
 test('cash operation signs', () => {
   assert.equal(
-    M.mapFinancialOp({ mAmount: 12, cSettlementCharacter: 'OBCIAZENIE' }, 'EMA')
-      .amount,
+    M.mapFinancialOp({ mAmount: 12, cSettlementCharacter: 'OBCIAZENIE' }, 'EMA').amount,
     -12
   );
   assert.equal(
-    M.mapFinancialOp({ mAmount: -12, cSettlementCharacter: 'UZNANIE' }, 'EMA')
-      .amount,
+    M.mapFinancialOp({ mAmount: -12, cSettlementCharacter: 'UZNANIE' }, 'EMA').amount,
     12
   );
   assert.equal(M.mapFinancialOp({}, 'EMA').amount, null);
 });
 
 test('orders and rates', () => {
-  assert.equal(
-    M.mapOrder({ cOrderID: '123', iNumberAccomplished: 4 }, 'IKZE').qtyExecuted,
-    4
-  );
+  assert.equal(M.mapOrder({ cOrderID: '123', iNumberAccomplished: 4 }, 'IKZE').qtyExecuted, 4);
   assert.deepEqual(
     M.mapCurrencyRates({
-      currencyRates: [
-        { currency: 'USD', rate: 4, multiplier: 1, date: '2026-01-01' },
-      ],
+      currencyRates: [{ currency: 'USD', rate: 4, multiplier: 1, date: '2026-01-01' }],
     }),
     [{ currency: 'USD', rate: 4, multiplier: 1, date: '2026-01-01' }]
   );
@@ -133,13 +124,10 @@ test('bundle sums and flat arrays', () => {
 });
 
 test('CSV escaping and exports', () => {
-  assert.equal(
-    E.toCsv([{ a: 'a,"b"\n', b: null }], ['a', 'b']),
-    'a,b\r\n"a,""b""\n",\r\n'
-  );
+  assert.equal(E.toCsv([{ a: 'a,"b"\n', b: null }], ['a', 'b']), 'a,b\r\n"a,""b""\n",\r\n');
   const empty = { positions: [], transactions: [], financialHistory: [], orders: [] };
   for (const key of Object.keys(empty)) {
-    assert(E[key + 'ToCsv'](empty).includes('accountType'));
+    assert(E[`${key}ToCsv`](empty).includes('accountType'));
   }
 });
 
